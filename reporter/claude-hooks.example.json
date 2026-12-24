@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["C:/CD STF/davidowu/reporter/beat.mjs", "claude-code"],
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["C:/CD STF/davidowu/reporter/beat.mjs", "claude-code"],
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}

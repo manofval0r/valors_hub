@@ -10,10 +10,12 @@ const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface ResumeSheetProps {
     isOpen: boolean;
+    /** Opens on this CV instead of the list. */
+    initial?: string;
     onClose: () => void;
 }
 
-export default function ResumeSheet({ isOpen, onClose }: ResumeSheetProps) {
+export default function ResumeSheet({ isOpen, initial, onClose }: ResumeSheetProps) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const selected = resumes.find((r) => r.id === selectedId) ?? null;
     const expanded = selected !== null;
@@ -28,21 +30,21 @@ export default function ResumeSheet({ isOpen, onClose }: ResumeSheetProps) {
     // Fresh list each time the sheet opens
     useEffect(() => {
         if (isOpen) {
-            setSelectedId(null);
+            setSelectedId(initial ?? null);
             track('resume_open');
         }
-    }, [isOpen]);
+    }, [isOpen, initial]);
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
-                if (selectedId) setSelectedId(null);
+                if (selectedId && !initial) setSelectedId(null);
                 else onClose();
             }
         };
         if (isOpen) window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [isOpen, selectedId, onClose]);
+    }, [isOpen, initial, selectedId, onClose]);
 
     return (
         <AnimatePresence>
@@ -66,7 +68,7 @@ export default function ResumeSheet({ isOpen, onClose }: ResumeSheetProps) {
                         transition={{ duration: 0.3, ease: EASE_OUT }}
                         role="dialog"
                         aria-modal="true"
-                        aria-label={expanded && selected ? `Reading ${selected.role}` : 'Select a targeted resume'}
+                        aria-label={expanded && selected ? `Reading ${selected.role}` : 'Choose a CV'}
                     >
                         <div
                             className="w-full mx-auto flex flex-col h-full min-h-0 overflow-hidden px-6 pt-8 pb-4"
@@ -88,16 +90,15 @@ export default function ResumeSheet({ isOpen, onClose }: ResumeSheetProps) {
                                                     type="button"
                                                     onClick={() => setSelectedId(r.id)}
                                                     aria-pressed={active}
-                                                    className="shrink-0 px-3 py-1.5 border rounded-[2px] text-[10px] font-mono uppercase cursor-pointer transition-colors"
+                                                    className="shrink-0 px-3.5 min-h-11 border rounded-md text-sm cursor-pointer transition-colors"
                                                     style={{
-                                                        letterSpacing: '0.1em',
                                                         borderColor: active ? 'var(--ink-strong)' : 'var(--rule)',
                                                         background: active ? 'var(--ink-strong)' : 'transparent',
-                                                        color: active ? 'var(--accent-ink)' : 'var(--ink-faint)',
+                                                        color: active ? 'var(--accent-ink)' : 'var(--ink-body)',
                                                         fontWeight: active ? 700 : 400,
                                                     }}
                                                 >
-                                                    {r.role.replace(' (Primary)', '')}
+                                                    {r.role}
                                                 </button>
                                             );
                                         })}
@@ -110,17 +111,17 @@ export default function ResumeSheet({ isOpen, onClose }: ResumeSheetProps) {
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">
                                                 <span className="w-2 h-2 rounded-full bg-[var(--ink-strong)]" />
-                                                <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[var(--ink-strong)]">
-                                                    Targeted CV Library
+                                                <span className="text-sm  text-[var(--ink-strong)]">
+                                                    David Idowu
                                                 </span>
                                             </div>
-                                            <h3 className="text-xl font-normal text-[var(--ink-strong)]">Select Role Version</h3>
+                                            <h3 className="text-xl font-normal text-[var(--ink-strong)]">Choose a CV</h3>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={onClose}
                                             aria-label="Close"
-                                            className="text-[var(--ink-faint)] hover:text-[var(--ink-strong)] transition-colors p-2 text-sm font-mono cursor-pointer"
+                                            className="text-[var(--ink-body)] hover:text-[var(--ink-strong)] transition-colors p-2 text-sm cursor-pointer"
                                         >
                                             ✕
                                         </button>
@@ -131,7 +132,7 @@ export default function ResumeSheet({ isOpen, onClose }: ResumeSheetProps) {
                                         {resumes.map((resume, i) => (
                                             <motion.div
                                                 key={resume.id}
-                                                className={`group flex items-center justify-between p-4 border rounded-[2px] transition-all cursor-pointer ${
+                                                className={`group flex items-center justify-between p-4 border rounded-md transition-all cursor-pointer ${
                                                     resume.isPrimary
                                                         ? 'bg-[var(--ground-2)] border-[var(--rule-strong)] hover:border-[var(--rule-fn)]'
                                                         : 'bg-[var(--ground)]/40 border-[var(--rule)] hover:border-[var(--rule-strong)] hover:bg-[var(--ground-2)]'
@@ -160,16 +161,16 @@ export default function ResumeSheet({ isOpen, onClose }: ResumeSheetProps) {
                                                             {resume.role}
                                                         </span>
                                                         {resume.isPrimary && (
-                                                            <span className="text-[8px] font-mono uppercase tracking-widest px-1.5 py-0.2 bg-[var(--ground-2)] text-[var(--ink-soft)] border border-[var(--rule-strong)] rounded-[2px]">
+                                                            <span className="text-sm  px-1.5 py-0.2 bg-[var(--ground-2)] text-[var(--ink-soft)] border border-[var(--rule-strong)] rounded-md">
                                                                 Recommended
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <span className="text-xs text-[var(--ink-faint)] font-mono leading-relaxed font-light">
+                                                    <span className="text-sm text-[var(--ink-body)] leading-relaxed">
                                                         {resume.description}
                                                     </span>
-                                                    <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--ink-faint)] group-hover:text-[var(--ink-strong)] transition-colors">
-                                                        Read here →
+                                                    <span className="text-sm  text-[var(--ink-body)] group-hover:text-[var(--ink-strong)] transition-colors">
+                                                        Read it here
                                                     </span>
                                                 </div>
                                                 <a
@@ -180,9 +181,9 @@ export default function ResumeSheet({ isOpen, onClose }: ResumeSheetProps) {
                                                         track('resume_download', { role: resume.role });
                                                     }}
                                                     aria-label={`Download ${resume.role} PDF`}
-                                                    className="flex items-center gap-2 text-xs font-mono text-[var(--ink-faint)] hover:text-[var(--ink-strong)] flex-shrink-0 transition-colors p-2"
+                                                    className="flex items-center gap-2 text-sm text-[var(--ink-body)] hover:text-[var(--ink-strong)] flex-shrink-0 transition-colors p-2"
                                                 >
-                                                    <span className="hidden sm:inline text-[10px] uppercase tracking-wider">PDF</span>
+                                                    <span className="hidden sm:inline text-sm ">PDF</span>
                                                     <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
                                                         <path d="M8 3v8M4 8l4 4 4-4M3 13h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                                                     </svg>
