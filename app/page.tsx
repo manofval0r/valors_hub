@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import BuildLogPanel from '@/components/buildlog/BuildLogPanel';
 import ExhibitCard from '@/components/exhibit/ExhibitCard';
@@ -11,13 +12,28 @@ import CvButton from '@/components/site/CvButton';
 import Fold from '@/components/site/Fold';
 import Swipe from '@/components/site/Swipe';
 import { archive, flagships } from '@/data/exhibits';
-import { certifications, education, nowItems, personalInfo, principles, profile, proof, resumes, story } from '@/data/personal';
+import { certifications, contactInfo, education, nowItems, personalInfo, principles, profile, proof, resumes, story } from '@/data/personal';
 
 const CARDS = ['coit', 'jadaraya', 'annie', 'waywarrd', 'supplai', 'koji', 'ontrack'];
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
+
+/** Tells search engines that this site is about a person, and which profiles are theirs. */
+const PERSON = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: personalInfo.name,
+  jobTitle: personalInfo.title,
+  description: personalInfo.definition,
+  url: 'https://www.davidowu.tech/',
+  sameAs: Object.values(contactInfo.socials),
+  address: { '@type': 'PostalAddress', addressLocality: 'Lagos', addressCountry: 'NG' },
+};
 
 export default function Home() {
   return (
     <main id="main" className="page home">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
       <section className="hero">
         <div className="hero-type">
           <h1>
