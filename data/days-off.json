@@ -1,0 +1,7 @@
+{
+  "yearly": [
+    { "from": "09-14", "to": "09-14", "kind": "birthday", "note": "Birthday" },
+    { "from": "12-24", "to": "12-28", "kind": "holiday", "note": "Holiday" }
+  ],
+  "dates": {}
+}

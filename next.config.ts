@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { oldSlugs } from "./data/exhibits";
 
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -21,11 +22,22 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Lets a check build run beside a dev server without sharing its folder.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   reactCompiler: true,
+  experimental: { viewTransition: true },
   images: {
     formats: ['image/webp', 'image/avif'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+  },
+  // Addresses from the old site keep working.
+  async redirects() {
+    return Object.entries(oldSlugs).map(([slug, destination]) => ({
+      source: `/work/${slug}`,
+      destination,
+      permanent: true,
+    }));
   },
   async headers() {
     return [
